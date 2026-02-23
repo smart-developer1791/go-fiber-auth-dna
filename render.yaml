@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: go-fiber-auth-dna
+    env: go
+    plan: free
+    buildCommand: |
+      if [ ! -f go.mod ]; then
+        go mod init dna-auth
+      fi
+      go mod tidy
+      go build -o dna-auth .
+    startCommand: ./dna-auth

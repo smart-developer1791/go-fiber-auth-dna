@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ .Title }} | DNA Biogenesis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap");
+
+      :root {
+        --adenine: #00ff87;
+        --thymine: #ff0055;
+        --guanine: #00d4ff;
+        --cytosine: #ffaa00;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Rajdhani", sans-serif;
+        background: linear-gradient(
+          135deg,
+          #0a0a1a 0%,
+          #0d1f2d 50%,
+          #0a0a1a 100%
+        );
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      .dna-container {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120px;
+        height: 500px;
+        transform-style: preserve-3d;
+        animation: rotateDNA 10s linear infinite;
+      }
+
+      @keyframes rotateDNA {
+        from {
+          transform: translate(-50%, -50%) rotateY(0deg);
+        }
+        to {
+          transform: translate(-50%, -50%) rotateY(360deg);
+        }
+      }
+
+      .helix-strand {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+      }
+
+      .base-pair {
+        position: absolute;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transform-style: preserve-3d;
+      }
+
+      .nucleotide {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Orbitron", monospace;
+        font-size: 10px;
+        font-weight: 700;
+        color: #000;
+        box-shadow:
+          0 0 20px currentColor,
+          0 0 40px currentColor,
+          inset 0 0 10px rgba(255, 255, 255, 0.3);
+      }
+
+      .nucleotide.adenine {
+        background: var(--adenine);
+        color: #003322;
+      }
+      .nucleotide.thymine {
+        background: var(--thymine);
+        color: #330011;
+      }
+      .nucleotide.guanine {
+        background: var(--guanine);
+        color: #002233;
+      }
+      .nucleotide.cytosine {
+        background: var(--cytosine);
+        color: #332200;
+      }
+
+      .base-connector {
+        flex: 1;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          rgba(0, 255, 135, 0.8) 0%,
+          rgba(255, 255, 255, 0.2) 25%,
+          rgba(255, 255, 255, 0.2) 75%,
+          rgba(255, 0, 85, 0.8) 100%
+        );
+        margin: 0 5px;
+        box-shadow: 0 0 10px rgba(0, 255, 135, 0.5);
+      }
+
+      .floating-nucleotide {
+        position: fixed;
+        font-family: "Orbitron", monospace;
+        font-weight: 700;
+        font-size: 16px;
+        opacity: 0.4;
+        animation: floatNucleotide 15s ease-in-out infinite;
+        text-shadow: 0 0 20px currentColor;
+        pointer-events: none;
+      }
+
+      @keyframes floatNucleotide {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+          opacity: 0.2;
+        }
+        50% {
+          transform: translateY(-100px) rotate(180deg);
+          opacity: 0.6;
+        }
+      }
+
+      .bio-particle {
+        position: fixed;
+        width: 4px;
+        height: 4px;
+        background: var(--guanine);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: particleDrift 8s ease-in-out infinite;
+      }
+
+      @keyframes particleDrift {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+          opacity: 0.3;
+        }
+        25% {
+          transform: translate(50px, -30px) scale(1.5);
+          opacity: 0.7;
+        }
+        50% {
+          transform: translate(-30px, -60px) scale(1);
+          opacity: 0.5;
+        }
+        75% {
+          transform: translate(20px, -20px) scale(1.2);
+          opacity: 0.6;
+        }
+      }
+
+      .auth-card {
+        background: rgba(10, 20, 30, 0.85);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        border-radius: 20px;
+        box-shadow:
+          0 0 40px rgba(0, 212, 255, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        animation: cardPulse 4s ease-in-out infinite;
+      }
+
+      @keyframes cardPulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 40px rgba(0, 212, 255, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        50% {
+          box-shadow:
+            0 0 60px rgba(0, 255, 135, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+      }
+
+      .input-field {
+        background: rgba(0, 20, 40, 0.6);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .input-field:focus {
+        border-color: var(--adenine);
+        box-shadow:
+          0 0 20px rgba(0, 255, 135, 0.3),
+          inset 0 0 10px rgba(0, 255, 135, 0.1);
+        outline: none;
+      }
+
+      .input-field.error {
+        border-color: var(--thymine);
+        box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);
+      }
+
+      .input-field.valid {
+        border-color: var(--adenine);
+        box-shadow: 0 0 20px rgba(0, 255, 135, 0.3);
+      }
+
+      .btn-submit {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 255, 135, 0.2) 0%,
+          rgba(0, 212, 255, 0.2) 100%
+        );
+        border: 1px solid var(--adenine);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .btn-submit::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 255, 135, 0.4),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
+      .btn-submit:hover::before {
+        left: 100%;
+      }
+
+      .btn-submit:hover {
+        box-shadow: 0 0 30px rgba(0, 255, 135, 0.5);
+        transform: translateY(-2px);
+      }
+
+      .btn-submit:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .strength-bar {
+        height: 4px;
+        background: rgba(0, 20, 40, 0.8);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .strength-progress {
+        height: 100%;
+        transition: all 0.5s ease;
+        border-radius: 2px;
+      }
+
+      .gene-label {
+        font-family: "Orbitron", monospace;
+        letter-spacing: 2px;
+      }
+
+      .dna-glow {
+        position: fixed;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(0, 212, 255, 0.15) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+        animation: glowPulse 6s ease-in-out infinite;
+      }
+
+      @keyframes glowPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.5;
+        }
+        50% {
+          transform: scale(1.2);
+          opacity: 0.8;
+        }
+      }
+
+      .helix-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        overflow: hidden;
+        z-index: 0;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading-helix {
+        animation: spin 1s linear infinite;
+      }
+
+      .validation-icon {
+        transition: all 0.3s ease;
+      }
+
+      [x-cloak] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div class="helix-bg">
+      <div class="dna-glow" style="top: 10%; left: 10%"></div>
+      <div
+        class="dna-glow"
+        style="bottom: 10%; right: 10%; animation-delay: -3s"
+      ></div>
+
+      <div class="dna-container" style="left: 15%">
+        <div class="helix-strand" id="helix1"></div>
+      </div>
+      <div
+        class="dna-container"
+        style="left: 85%; animation-direction: reverse"
+      >
+        <div class="helix-strand" id="helix2"></div>
+      </div>
+
+      <div id="floatingNucleotides"></div>
+      <div id="bioParticles"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-md" x-data="registerForm()">
+      <div class="auth-card p-8">
+        <div class="text-center mb-8">
+          <div
+            class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-green-500/20 to-cyan-500/20 border border-green-500/50 mb-4"
+          >
+            <svg
+              class="w-10 h-10 text-green-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"
+              />
+            </svg>
+          </div>
+          <h1 class="gene-label text-2xl font-bold text-green-400 mb-2">
+            GENOME REGISTRATION
+          </h1>
+          <p class="text-gray-400 text-sm">Encode your genetic signature</p>
+        </div>
+
+        <div
+          x-show="globalError"
+          x-cloak
+          class="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/30"
+        >
+          <p class="text-red-400 text-sm text-center" x-text="globalError"></p>
+        </div>
+
+        <form @submit.prevent="submitRegister" class="space-y-5">
+          <div>
+            <label
+              class="gene-label block text-xs text-cyan-400 mb-2 tracking-wider"
+            >
+              EMAIL SEQUENCE
+            </label>
+            <div class="relative">
+              <input
+                type="email"
+                x-model="form.email"
+                @input.debounce.500ms="validateEmail"
+                @blur="validateEmail"
+                :class="{'error': errors.email, 'valid': validFields.email}"
+                class="input-field w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 pr-10"
+                placeholder="Enter unique genetic marker"
+              />
+              <div class="absolute right-3 top-1/2 -translate-y-1/2">
+                <svg
+                  x-show="validating.email"
+                  class="loading-helix w-5 h-5 text-cyan-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
+                </svg>
+                <svg
+                  x-show="validFields.email && !validating.email"
+                  x-cloak
+                  class="validation-icon w-5 h-5 text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+                <svg
+                  x-show="errors.email && !validating.email"
+                  x-cloak
+                  class="validation-icon w-5 h-5 text-red-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </div>
+            </div>
+            <p
+              x-show="errors.email"
+              x-text="errors.email"
+              class="mt-2 text-xs text-red-400"
+            ></p>
+            <p
+              x-show="validFields.email && successMessages.email"
+              x-text="successMessages.email"
+              class="mt-2 text-xs text-green-400"
+            ></p>
+          </div>
+
+          <div>
+            <label
+              class="gene-label block text-xs text-cyan-400 mb-2 tracking-wider"
+            >
+              ACCESS CODE
+            </label>
+            <div class="relative">
+              <input
+                :type="showPassword ? 'text' : 'password'"
+                x-model="form.password"
+                @input="validatePassword"
+                :class="{'error': errors.password, 'valid': validFields.password}"
+                class="input-field w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 pr-12"
+                placeholder="Create genetic access code"
+              />
+              <button
+                type="button"
+                @click="showPassword = !showPassword"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyan-400 transition-colors"
+              >
+                <svg
+                  x-show="!showPassword"
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+                <svg
+                  x-show="showPassword"
+                  x-cloak
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div class="mt-3">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs text-gray-400">Sequence Strength</span>
+                <span
+                  class="gene-label text-xs"
+                  :class="strengthColor"
+                  x-text="strengthLabel"
+                ></span>
+              </div>
+              <div class="strength-bar">
+                <div
+                  class="strength-progress"
+                  :style="`width: ${(passwordStrength / 5) * 100}%`"
+                  :class="strengthBarColor"
+                ></div>
+              </div>
+            </div>
+
+            <div class="mt-3 grid grid-cols-2 gap-2">
+              <div class="flex items-center gap-2">
+                <div
+                  class="w-2 h-2 rounded-full"
+                  :class="checks.length ? 'bg-green-400' : 'bg-gray-600'"
+                ></div>
+                <span
+                  class="text-xs"
+                  :class="checks.length ? 'text-green-400' : 'text-gray-500'"
+                  >8+ nucleotides</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <div
+                  class="w-2 h-2 rounded-full"
+                  :class="checks.upper ? 'bg-green-400' : 'bg-gray-600'"
+                ></div>
+                <span
+                  class="text-xs"
+                  :class="checks.upper ? 'text-green-400' : 'text-gray-500'"
+                  >Uppercase base</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <div
+                  class="w-2 h-2 rounded-full"
+                  :class="checks.lower ? 'bg-green-400' : 'bg-gray-600'"
+                ></div>
+                <span
+                  class="text-xs"
+                  :class="checks.lower ? 'text-green-400' : 'text-gray-500'"
+                  >Lowercase base</span
+                >
+              </div>
+              <div class="flex items-center gap-2">
+                <div
+                  class="w-2 h-2 rounded-full"
+                  :class="checks.number ? 'bg-green-400' : 'bg-gray-600'"
+                ></div>
+                <span
+                  class="text-xs"
+                  :class="checks.number ? 'text-green-400' : 'text-gray-500'"
+                  >Numeric codon</span
+                >
+              </div>
+            </div>
+
+            <p
+              x-show="errors.password"
+              x-text="errors.password"
+              class="mt-2 text-xs text-red-400"
+            ></p>
+          </div>
+
+          <div>
+            <label
+              class="gene-label block text-xs text-cyan-400 mb-2 tracking-wider"
+            >
+              CONFIRM SEQUENCE
+            </label>
+            <div class="relative">
+              <input
+                :type="showConfirmPassword ? 'text' : 'password'"
+                x-model="form.confirm_password"
+                @input="validateConfirmPassword"
+                :class="{'error': errors.confirm_password, 'valid': validFields.confirm_password}"
+                class="input-field w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 pr-12"
+                placeholder="Re-enter access sequence"
+              />
+              <button
+                type="button"
+                @click="showConfirmPassword = !showConfirmPassword"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-cyan-400 transition-colors"
+              >
+                <svg
+                  x-show="!showConfirmPassword"
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+                <svg
+                  x-show="showConfirmPassword"
+                  x-cloak
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+                  />
+                </svg>
+              </button>
+            </div>
+            <p
+              x-show="errors.confirm_password"
+              x-text="errors.confirm_password"
+              class="mt-2 text-xs text-red-400"
+            ></p>
+            <p
+              x-show="validFields.confirm_password"
+              x-cloak
+              class="mt-2 text-xs text-green-400"
+            >
+              Sequences match ✓
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            :disabled="loading || !canSubmit"
+            class="btn-submit w-full py-4 rounded-lg gene-label text-green-400 font-semibold tracking-wider flex items-center justify-center gap-3"
+          >
+            <template x-if="loading">
+              <svg
+                class="loading-helix w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+            </template>
+            <span x-text="loading ? 'ENCODING...' : 'REGISTER GENOME'"></span>
+          </button>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-cyan-500/20 text-center">
+          <p class="text-gray-400 text-sm">
+            Already encoded?
+            <a
+              href="/login"
+              class="text-cyan-400 hover:text-green-400 transition-colors font-semibold"
+            >
+              Access Lab
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function createDNAHelix(container) {
+        const pairs = 20;
+        const basePairs = [
+          ["A", "T"],
+          ["T", "A"],
+          ["G", "C"],
+          ["C", "G"],
+        ];
+
+        for (let i = 0; i < pairs; i++) {
+          const pair = document.createElement("div");
+          pair.className = "base-pair";
+          pair.style.top = `${(i / pairs) * 100}%`;
+
+          const angle = (i / pairs) * 720;
+          const z = Math.sin((angle * Math.PI) / 180) * 40;
+          pair.style.transform = `rotateY(${angle}deg) translateZ(${z}px)`;
+
+          const [left, right] =
+            basePairs[Math.floor(Math.random() * basePairs.length)];
+
+          pair.innerHTML = `
+                    <div class="nucleotide ${left.toLowerCase() === "a" ? "adenine" : left.toLowerCase() === "t" ? "thymine" : left.toLowerCase() === "g" ? "guanine" : "cytosine"}">${left}</div>
+                    <div class="base-connector"></div>
+                    <div class="nucleotide ${right.toLowerCase() === "a" ? "adenine" : right.toLowerCase() === "t" ? "thymine" : right.toLowerCase() === "g" ? "guanine" : "cytosine"}">${right}</div>
+                `;
+
+          container.appendChild(pair);
+        }
+      }
+
+      function createFloatingNucleotides() {
+        const container = document.getElementById("floatingNucleotides");
+        const bases = [
+          { letter: "A", color: "#00ff87" },
+          { letter: "T", color: "#ff0055" },
+          { letter: "G", color: "#00d4ff" },
+          { letter: "C", color: "#ffaa00" },
+        ];
+
+        for (let i = 0; i < 15; i++) {
+          const base = bases[Math.floor(Math.random() * bases.length)];
+          const el = document.createElement("div");
+          el.className = "floating-nucleotide";
+          el.textContent = base.letter;
+          el.style.color = base.color;
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.top = `${Math.random() * 100}%`;
+          el.style.animationDelay = `${Math.random() * 15}s`;
+          el.style.animationDuration = `${10 + Math.random() * 10}s`;
+          container.appendChild(el);
+        }
+      }
+
+      function createBioParticles() {
+        const container = document.getElementById("bioParticles");
+        const colors = ["#00ff87", "#ff0055", "#00d4ff", "#ffaa00"];
+
+        for (let i = 0; i < 30; i++) {
+          const el = document.createElement("div");
+          el.className = "bio-particle";
+          el.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.top = `${Math.random() * 100}%`;
+          el.style.animationDelay = `${Math.random() * 8}s`;
+          el.style.animationDuration = `${5 + Math.random() * 5}s`;
+          container.appendChild(el);
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        createDNAHelix(document.getElementById("helix1"));
+        createDNAHelix(document.getElementById("helix2"));
+        createFloatingNucleotides();
+        createBioParticles();
+      });
+
+      function registerForm() {
+        return {
+          form: { email: "", password: "", confirm_password: "" },
+          errors: {},
+          validFields: {},
+          successMessages: {},
+          validating: {},
+          globalError: "",
+          loading: false,
+          showPassword: false,
+          showConfirmPassword: false,
+          passwordStrength: 0,
+          checks: {
+            length: false,
+            upper: false,
+            lower: false,
+            number: false,
+            special: false,
+          },
+
+          get strengthLabel() {
+            const labels = [
+              "Weak",
+              "Weak",
+              "Fair",
+              "Good",
+              "Strong",
+              "Excellent",
+            ];
+            return labels[this.passwordStrength] || "Weak";
+          },
+
+          get strengthColor() {
+            const colors = [
+              "text-red-400",
+              "text-red-400",
+              "text-yellow-400",
+              "text-yellow-400",
+              "text-green-400",
+              "text-cyan-400",
+            ];
+            return colors[this.passwordStrength] || "text-red-400";
+          },
+
+          get strengthBarColor() {
+            const colors = [
+              "bg-red-500",
+              "bg-red-500",
+              "bg-yellow-500",
+              "bg-yellow-500",
+              "bg-green-500",
+              "bg-cyan-500",
+            ];
+            return colors[this.passwordStrength] || "bg-red-500";
+          },
+
+          get canSubmit() {
+            return (
+              this.validFields.email &&
+              this.validFields.password &&
+              this.validFields.confirm_password &&
+              this.passwordStrength >= 3
+            );
+          },
+
+          async validateEmail() {
+            const email = this.form.email.trim().toLowerCase();
+
+            if (!email) {
+              this.errors.email = "Email sequence required";
+              this.validFields.email = false;
+              return;
+            }
+
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              this.errors.email = "Invalid genetic marker format";
+              this.validFields.email = false;
+              return;
+            }
+
+            this.validating.email = true;
+
+            try {
+              const res = await fetch("/api/validate-field", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ field: "email", value: email }),
+              });
+
+              const data = await res.json();
+
+              if (data.valid) {
+                delete this.errors.email;
+                this.validFields.email = true;
+                this.successMessages.email = data.message;
+              } else {
+                this.errors.email = data.message;
+                this.validFields.email = false;
+              }
+            } catch (err) {
+              this.errors.email = "Validation failed";
+              this.validFields.email = false;
+            } finally {
+              this.validating.email = false;
+            }
+          },
+
+          validatePassword() {
+            const password = this.form.password;
+            let strength = 0;
+
+            this.checks.length = password.length >= 8;
+            this.checks.upper = /[A-Z]/.test(password);
+            this.checks.lower = /[a-z]/.test(password);
+            this.checks.number = /[0-9]/.test(password);
+            this.checks.special = /[^A-Za-z0-9]/.test(password);
+
+            if (this.checks.length) strength++;
+            if (this.checks.upper) strength++;
+            if (this.checks.lower) strength++;
+            if (this.checks.number) strength++;
+            if (this.checks.special) strength++;
+
+            this.passwordStrength = strength;
+
+            if (strength >= 3) {
+              delete this.errors.password;
+              this.validFields.password = true;
+            } else {
+              this.errors.password = "Strengthen your genetic code";
+              this.validFields.password = false;
+            }
+
+            if (this.form.confirm_password) {
+              this.validateConfirmPassword();
+            }
+          },
+
+          validateConfirmPassword() {
+            if (!this.form.confirm_password) {
+              this.errors.confirm_password = "Confirm your sequence";
+              this.validFields.confirm_password = false;
+            } else if (this.form.password !== this.form.confirm_password) {
+              this.errors.confirm_password = "Sequences do not match";
+              this.validFields.confirm_password = false;
+            } else {
+              delete this.errors.confirm_password;
+              this.validFields.confirm_password = true;
+            }
+          },
+
+          async submitRegister() {
+            this.globalError = "";
+            this.loading = true;
+
+            try {
+              const res = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(this.form),
+              });
+
+              const data = await res.json();
+
+              if (data.success) {
+                window.location.href = "/dashboard";
+              } else {
+                if (data.errors) {
+                  data.errors.forEach((err) => {
+                    this.errors[err.field] = err.message;
+                    this.validFields[err.field] = false;
+                  });
+                }
+                this.globalError = data.message;
+              }
+            } catch (err) {
+              this.globalError = "Genome encoding failed";
+            } finally {
+              this.loading = false;
+            }
+          },
+        };
+      }
+    </script>
+  </body>
+</html>
